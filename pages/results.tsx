@@ -18,7 +18,7 @@ export default function Results() {
 
   const {
     defect_type, severity, likely_cause, recommended_action,
-    professional_required, diy_total_cost_zar, diy_time_hours,
+    professional_required, diy_total_material_cost_zar, diy_time_hours,
     diy_skill_level, diy_steps, contractor_task_rate_zar,
     contractor_rate_per_unit, contractor_unit, imagePreview,
   } = data;
