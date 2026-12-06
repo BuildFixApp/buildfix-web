@@ -85,7 +85,7 @@ export default function Results() {
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
             <div style={{ background: '#1D9E7518', border: '1px solid #1D9E75', borderRadius: 12, padding: 16 }}>
               <p style={{ color: '#1D9E75', fontSize: 11, fontWeight: 600, marginBottom: 8 }}>DIY</p>
-              <p style={{ fontSize: 24, fontWeight: 700 }}>R {diy_total_cost_zar?.toLocaleString()}</p>
+              <p style={{ fontSize: 24, fontWeight: 700 }}>R {diy_total_material_cost_zar?.toLocaleString()}</p>
               <p style={{ color: '#aaa', fontSize: 12, marginTop: 4 }}>{diy_time_hours}hrs · {diy_skill_level}</p>
               {diy_steps?.length > 0 && (
                 <>
