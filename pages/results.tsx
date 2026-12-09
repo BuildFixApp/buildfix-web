@@ -5,7 +5,7 @@ import Link from 'next/link';
 
 export default function Results() {
   const router = useRouter();
-  const [data, setData] = useState(null);
+  const [data, setData] = useState<any>(null);
   const [showDiy, setShowDiy] = useState(false);
 
   useEffect(() => {
@@ -16,14 +16,57 @@ export default function Results() {
 
   if (!data) return null;
 
+  // Out-of-scope request (new build, extension, renovation) - "coming soon" screen
+  if (data.in_scope === false) {
+    return (
+      <>
+        <Head>
+          <title>Coming Soon | BuildFix</title>
+        </Head>
+        <nav style={{ background: '#0f0f1a', borderBottom: '1px solid #1a1a2e', padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Link href="/" style={{ color: '#fff', textDecoration: 'none', fontWeight: 700, fontSize: 18 }}>🔧 BuildFix</Link>
+          <Link href="/diagnose" style={{ color: '#1D9E75', textDecoration: 'none', fontSize: 14 }}>+ New Diagnosis</Link>
+        </nav>
+        <main style={{ maxWidth: 580, margin: '0 auto', padding: '40px 20px' }}>
+          {data.imagePreview && <img src={data.imagePreview} alt="Your photo" style={{ width: '100%', borderRadius: 12, marginBottom: 16, maxHeight: 240, objectFit: 'cover' }} />}
+          <div style={{ background: '#161625', borderRadius: 12, padding: 28, textAlign: 'center' }}>
+            <p style={{ fontSize: 40, marginBottom: 8 }}>🏗️</p>
+            <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12 }}>This looks like a building project</h2>
+            {data.project_type && (
+              <p style={{ color: '#7F77DD', fontSize: 13, fontWeight: 600, textTransform: 'uppercase', letterSpacing: 1, marginBottom: 12 }}>{data.project_type}</p>
+            )}
+            <p style={{ lineHeight: 1.6, color: '#ccc', marginBottom: 20 }}>
+              {data.message || 'BuildFix currently focuses on repairs and maintenance.'}
+            </p>
+            <p style={{ lineHeight: 1.6, marginBottom: 24 }}>
+              <strong>Project quoting is coming soon to BuildFix.</strong>
+            </p>
+            <Link href="/diagnose" style={{ display: 'inline-block', background: '#1D9E75', color: '#fff', padding: '12px 24px', borderRadius: 8, textDecoration: 'none', fontWeight: 600 }}>
+              Diagnose a repair instead
+            </Link>
+          </div>
+        </main>
+      </>
+    );
+  }
+
   const {
     defect_type, severity, likely_cause, recommended_action,
-    professional_required, diy_total_material_cost_zar, diy_time_hours,
+    professional_required, professional_required_reason, safety_warning,
+    diy_viable, diy_warning,
+    diy_total_material_cost_zar, diy_time_hours,
     diy_skill_level, diy_steps, contractor_task_rate_zar,
     contractor_rate_per_unit, contractor_unit, imagePreview,
   } = data;
 
-  const sevColor = { low: '#1D9E75', medium: '#f0a500', high: '#E24B4A', critical: '#E24B4A' }[severity] || '#aaa';
+  // Never leave Recommended Action blank
+  const actionText =
+    recommended_action ||
+    (professional_required
+      ? (professional_required_reason || 'Have this inspected and repaired by a qualified professional.')
+      : (diy_warning || (diy_viable === false ? 'Get a contractor to quote on this repair.' : 'This repair can be done yourself - see the DIY guide below.')));
+
+  const sevColor = ({ low: '#1D9E75', medium: '#f0a500', high: '#E24B4A', urgent: '#E24B4A', critical: '#E24B4A' } as any)[severity] || '#aaa';
 
   return (
     <>
@@ -36,6 +79,19 @@ export default function Results() {
       </nav>
 
       <main style={{ maxWidth: 580, margin: '0 auto', padding: '24px 20px' }}>
+        {/* Safety banner - always at the very top */}
+        {safety_warning && (
+          <div style={{ background: '#E24B4A22', border: '2px solid #E24B4A', borderRadius: 12, padding: 16, marginBottom: 16 }}>
+            <div style={{ display: 'flex', gap: 10 }}>
+              <span style={{ fontSize: 22 }}>⚠️</span>
+              <div>
+                <p style={{ color: '#E24B4A', fontWeight: 700, marginBottom: 4 }}>SAFETY WARNING</p>
+                <p style={{ color: '#fff', lineHeight: 1.5 }}>{safety_warning}</p>
+              </div>
+            </div>
+          </div>
+        )}
+
         {imagePreview && <img src={imagePreview} alt="Defect" style={{ width: '100%', borderRadius: 12, marginBottom: 16, maxHeight: 240, objectFit: 'cover' }} />}
 
         {/* Defect header */}
@@ -54,18 +110,20 @@ export default function Results() {
           <p style={C.label}>LIKELY CAUSE</p>
           <p style={{ lineHeight: 1.6, marginBottom: 16 }}>{likely_cause}</p>
           <p style={C.label}>RECOMMENDED ACTION</p>
-          <p style={{ lineHeight: 1.6 }}>{recommended_action}</p>
+          <p style={{ lineHeight: 1.6 }}>{actionText}</p>
         </div>
 
         {/* Cost cards */}
         {professional_required ? (
           <>
-            <div style={{ background: '#E24B4A18', border: '1px solid #E24B4A', borderRadius: 12, padding: 16, marginBottom: 12 }}>
-              <div style={{ display: 'flex', gap: 10 }}>
-                <span style={{ fontSize: 20 }}>⚠️</span>
-                <p style={{ color: '#E24B4A', fontWeight: 500, lineHeight: 1.5 }}>This issue requires a qualified professional. Do not attempt DIY.</p>
+            {!safety_warning && (
+              <div style={{ background: '#E24B4A18', border: '1px solid #E24B4A', borderRadius: 12, padding: 16, marginBottom: 12 }}>
+                <div style={{ display: 'flex', gap: 10 }}>
+                  <span style={{ fontSize: 20 }}>⚠️</span>
+                  <p style={{ color: '#E24B4A', fontWeight: 500, lineHeight: 1.5 }}>This issue requires a qualified professional. Do not attempt DIY.</p>
+                </div>
               </div>
-            </div>
+            )}
             <div style={{ background: '#7F77DD18', border: '1px solid #7F77DD', borderRadius: 12, padding: 20, marginBottom: 16 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
                 <div>
@@ -94,7 +152,7 @@ export default function Results() {
                   </button>
                   {showDiy && (
                     <div style={{ marginTop: 10 }}>
-                      {diy_steps.map((step, i) => <p key={i} style={{ color: '#ccc', fontSize: 12, marginBottom: 6, lineHeight: 1.4 }}>• {step}</p>)}
+                      {diy_steps.map((step: string, i: number) => <p key={i} style={{ color: '#ccc', fontSize: 12, marginBottom: 6, lineHeight: 1.4 }}>• {step}</p>)}
                     </div>
                   )}
                 </>
